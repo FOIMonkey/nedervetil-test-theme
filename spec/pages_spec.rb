@@ -13,22 +13,16 @@ RSpec.describe 'demo theme pages', type: :request do
       get '/'
     end
 
-    it 'asks what you want to know, and searches the documents' do
+    it 'asks what you want to know, and searches the whole site' do
       expect(page.at_css('h1').text).to eq('What do you want to know?')
-      expect(page.at_css('.torch__search')['action']).to eq('/documents')
-      expect(page.css('.torch__row a').size).to eq(Topics::Topic::HOME + 1)
+      expect(page.at_css('form.band-search')['action']).to eq('/search')
+      expect(page.css('.home-topics__row a').size).to eq(Topics::Topic::HOME + 1)
       expect(response.body).not_to include('Your right to know')
       expect(response.body).not_to include('around the world')
     end
 
-    it 'shows one search box: its own, not the masthead one too' do
-      expect(page.at_css('body')['class']).to include('has-page-search')
-    end
-
-    it 'sends the masthead search straight to the documents' do
-      form = page.at_css('#navigation_search_form')
-      expect(form['action']).to eq('/documents')
-      expect(form.at_css('input[type="search"]')['name']).to eq('q')
+    it 'shows one search box: its own' do
+      expect(page.css('input[type="search"]').size).to eq(1)
     end
 
     it 'has one h1 and uses h2 for its sections' do
@@ -40,6 +34,19 @@ RSpec.describe 'demo theme pages', type: :request do
 
     it 'lists no requests: they are private' do
       expect(response.body).not_to include('Latest requests')
+    end
+  end
+
+  describe 'the masthead' do
+    it 'has the same Search link to the Search page on every page, and no search box' do
+      %w[/ /documents /help].each do |path|
+        get path
+        banner = Nokogiri::HTML(response.body).at_css('#banner')
+        link = banner.at_css('a.banner-search')
+        expect([path, link['href'], link.text.squish]).
+          to eq([path, '/search', 'Search'])
+        expect(banner.css('input[type="search"]')).to be_empty
+      end
     end
   end
 

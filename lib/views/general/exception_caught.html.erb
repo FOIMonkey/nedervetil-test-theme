@@ -1,4 +1,4 @@
-<%# Core's general/exception_caught, without the search form: the header has one. %>
+<%# Theme override of general/exception_caught (header already links to /search). %>
 <%= page_band(@status == 404 ? _("Sorry, we couldn't find that page") : _("Sorry, there was a problem processing this page")) %>
 <div id="error-page" class="error-page">
 <% if @status == 404 %>

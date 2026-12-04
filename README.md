@@ -56,8 +56,7 @@ the rest of the demonstration:
 * `answers/<section>/<id>.md`: one answer each, with its question, the short
   answer search shows, and its related answers.
 * `glossary.yml`: the words `[[word]]` explains.
-* `signs.yml`: the sections' pictograms, beside core's, and the two a topic
-  page shows beside its groups (`lib/views/topics/topics/_sign.html.erb`).
+* `signs.yml`: the sections' pictograms, beside core's.
 
 One answer has `extra: date-tool`, which adds core's reply deadline checker
 under its text.

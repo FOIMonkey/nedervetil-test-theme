@@ -27,9 +27,8 @@ RSpec.describe 'demo theme page shell', type: :request do
       end
     end
 
-    it 'draws the help pack’s signs beside a topic page’s two groups' do
+    it 'heads a topic page’s two groups' do
       get '/topics/streets'
-      expect(page.css('.topic-group-head svg.help-sign.topic-sign').size).to eq(2)
       expect(page.css('.topic-group-head h2').map(&:text)).to eq(['Look it up', 'Ask for it'])
     end
 

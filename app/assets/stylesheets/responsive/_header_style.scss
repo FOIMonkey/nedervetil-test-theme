@@ -59,6 +59,7 @@
 // Keyboard focus on the navy band: the link itself turns into a highlight,
 // navy on mint (11:1), inside the usual outline.
 .banner a:focus-visible,
+.banner a.banner-search:focus-visible,
 .banner .navigation a:focus-visible,
 .banner .navigation .request-nav-action:focus-visible,
 .banner .account-link:focus-visible,
@@ -68,30 +69,60 @@
   text-decoration: none;
 }
 
-.navigation_search_form {
-  input[type="search"] {
-    border-color: var(--white);
-    border-right-width: 0;
+// Persistent header link to /search; label is visually hidden on narrow screens.
+$magnifier: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Cpath d='m10 10 4.5 4.5'/%3E%3C/svg%3E");
+
+.banner-search,
+.banner-search:link,
+.banner-search:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  color: var(--color-header-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+
+  // Inherit link colour so the icon matches text on focus.
+  &::before {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    -webkit-mask: $magnifier center / contain no-repeat;
+    mask: $magnifier center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background: LinkText;
+      forced-color-adjust: none;
+    }
   }
 
-  button {
-    border: var(--border) solid var(--color-highlight);
-    border-radius: var(--radius);
-    background: var(--color-highlight) center / 1rem no-repeat;
-    // magnifying glass, drawn in the ink colour
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b1f3a' stroke-width='2'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Cpath d='m10 10 4.5 4.5'/%3E%3C/svg%3E");
-    cursor: pointer;
+  &:hover,
+  &:active {
+    background: none;
+    color: var(--color-header-text);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
 
-    // Core makes every button in a form see-through when it has focus, which
-    // would leave this one an empty box: its icon is drawn in navy.
-    &:focus {
-      background-color: var(--color-highlight);
-    }
+  @media (max-width: 35em) {
+    justify-content: center;
+    width: 2.75rem;
+  }
+}
 
-    &:hover {
-      background-color: var(--white);
-      border-color: var(--white);
-    }
+.banner-search__word {
+  @media (max-width: 35em) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
