@@ -198,6 +198,3 @@ msgstr "Your daily request summary"
 
 msgid "How can we help?"
 msgstr "Help with the demonstration"
-
-msgid "Words to look for"
-msgstr "Reply"

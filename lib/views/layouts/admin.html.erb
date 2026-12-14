@@ -17,7 +17,9 @@
     <%= stylesheet_link_tag 'admin/print', :rel => "stylesheet", :media => "print"  %>
     <link rel="preload" href="<%= asset_path('roboto-latin-wght-normal.woff2') %>" as="font" type="font/woff2" crossorigin>
 
-    <%= javascript_include_tag "trix", nonce: true %>
+    <%# Deferred so it does not hold up the page: only the rich text forms use
+        it. %>
+    <%= javascript_include_tag "trix", nonce: true, defer: true %>
 
     <%= render :partial => 'layouts/favicon' %>
     <%# Stimulus on every admin page, plus Turbo Frames (with Turbo Drive off).

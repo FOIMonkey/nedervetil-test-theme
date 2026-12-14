@@ -1,37 +1,40 @@
-<%# Core's general/_responsive_header, with the question mark and site name in a <p>, no menu button, the account menu only for a signed-in user, "Sign in" for a visitor and no hero. It draws no notice: core's layout shows one below the page band. %>
+<%# Theme override of general/_responsive_header: site mark + text title, Search link or draft-saving button, and account menu/Sign in. %>
 <div class="only-show-for-print">
   <p class="print-information">Printed from <%= request.original_url.force_encoding('utf-8') %> on <%= Time.zone.now.to_formatted_s(:long)  %></p>
 </div>
 <div id="banner" class="banner <%= @in_pro_area ? 'banner--pro' : '' %>" role="banner">
   <div id="banner_inner" class="banner_inner">
     <div id="banner_content" class="banner_content">
+      <%# Older cores submit early steps by GET. Never put typed text in those URLs. %>
+      <% form = request_journey_form %>
+      <% form_id = form[:id] if form && form[:method] == :post %>
+      <% resume = !form && @user && request_journey_choices[:draft_id] %>
+      <%# Keep the active step’s default action first for Enter. %>
+      <%= request_journey_default_button if form_id %>
       <div class="banner_site-title">
         <p class="site-title">
-          <%= link_to frontpage_path, :id => 'logo', :class => 'site-title__logo' do %>
+          <% mark = capture do %>
             <%= image_tag 'question-mark.svg', alt: '', width: 48, height: 48, class: 'site-title__mark' %>
             <span class="site-title__name"><%= site_name %></span>
+          <% end %>
+          <% if form_id %>
+            <%= button_tag mark, id: 'logo', class: 'site-title__logo', form: form_id, name: 'journey_destination', value: 'home' %>
+          <% else %>
+            <%= link_to mark, (resume ? request_journey_destination('home') : frontpage_path), id: 'logo', class: 'site-title__logo' %>
           <% end %>
         </p>
       </div>
 
       <%= render :partial => 'general/locale_switcher' %>
+      <% search_label = tag.span(_('Search'), class: 'banner-search__word') %>
+      <% if form_id %>
+        <%= button_tag search_label, class: 'banner-search', form: form_id, name: 'journey_destination', value: 'search' %>
+      <% else %>
+        <%= link_to search_label, (resume ? request_journey_link_path(site_search_path) : site_search_path), class: 'banner-search' %>
+      <% end %>
       <% if @user %>
         <%= render partial: 'general/log_in_bar' %>
-      <% end %>
-      <div id="navigation_search" class="navigation_search">
-        <form id="navigation_search_form" class="navigation_search_form" method="get" action="<%= disclosure_documents_path %>" role="search" data-controller="header-search" data-action="submit->header-search#open">
-          <label class="visually-hidden" for="navigation_search_button">
-            <%= _("Search") %>
-          </label>
-          <%= text_field_tag 'q', params[:q], { :class => "navigation_search_button", :id => "navigation_search_button", :type => "search", :placeholder => _("Search"), :title => _("type your search term here"), :data => { :header_search_target => "field" } } %>
-          <button type="submit" data-header-search-target="button" data-action="mousedown->header-search#hold">
-            <span class="visually-hidden">
-              <%= _("Submit Search") %>
-            </span>
-          </button>
-        </form>
-      </div>
-      <% unless @user %>
+      <% else %>
         <%= link_to 'Sign in', signin_path(r: request.fullpath), class: 'banner-signin', data: { turbo: false } %>
       <% end %>
     </div>
