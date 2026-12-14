@@ -1,22 +1,36 @@
-<%# Theme override of general/_responsive_header: site mark + text title, Search link, and account menu/Sign in. %>
+<%# Theme override of general/_responsive_header: site mark + text title, Search link or draft-saving button, and account menu/Sign in. %>
 <div class="only-show-for-print">
   <p class="print-information">Printed from <%= request.original_url.force_encoding('utf-8') %> on <%= Time.zone.now.to_formatted_s(:long)  %></p>
 </div>
 <div id="banner" class="banner <%= @in_pro_area ? 'banner--pro' : '' %>" role="banner">
   <div id="banner_inner" class="banner_inner">
     <div id="banner_content" class="banner_content">
+      <%# Older cores submit early steps by GET. Never put typed text in those URLs. %>
+      <% form = request_journey_form %>
+      <% form_id = form[:id] if form && form[:method] == :post %>
+      <% resume = !form && @user && request_journey_choices[:draft_id] %>
+      <%# Keep the active step’s default action first for Enter. %>
+      <%= request_journey_default_button if form_id %>
       <div class="banner_site-title">
         <p class="site-title">
-          <%= link_to frontpage_path, :id => 'logo', :class => 'site-title__logo' do %>
+          <% mark = capture do %>
             <%= image_tag 'question-mark.svg', alt: '', width: 48, height: 48, class: 'site-title__mark' %>
             <span class="site-title__name"><%= site_name %></span>
+          <% end %>
+          <% if form_id %>
+            <%= button_tag mark, id: 'logo', class: 'site-title__logo', form: form_id, name: 'journey_destination', value: 'home' %>
+          <% else %>
+            <%= link_to mark, (resume ? request_journey_destination('home') : frontpage_path), id: 'logo', class: 'site-title__logo' %>
           <% end %>
         </p>
       </div>
 
       <%= render :partial => 'general/locale_switcher' %>
-      <%= link_to site_search_path, class: 'banner-search' do %>
-        <span class="banner-search__word"><%= _("Search") %></span>
+      <% search_label = tag.span(_('Search'), class: 'banner-search__word') %>
+      <% if form_id %>
+        <%= button_tag search_label, class: 'banner-search', form: form_id, name: 'journey_destination', value: 'search' %>
+      <% else %>
+        <%= link_to search_label, (resume ? request_journey_link_path(site_search_path) : site_search_path), class: 'banner-search' %>
       <% end %>
       <% if @user %>
         <%= render partial: 'general/log_in_bar' %>

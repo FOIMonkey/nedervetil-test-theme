@@ -10,6 +10,25 @@
   letter-spacing: -0.005em;
 }
 
+// When writing a letter these submit the draft like the main menu does.
+.banner button.site-title__logo,
+.banner button.banner-search {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.banner button.site-title__logo {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
 // Core calls this the logo and swaps the name for an image; here the name
 // stays as text.
 .site-title__logo,
@@ -59,7 +78,7 @@
 // Keyboard focus on the navy band: the link itself turns into a highlight,
 // navy on mint (11:1), inside the usual outline.
 .banner a:focus-visible,
-.banner a.banner-search:focus-visible,
+.banner .banner-search:focus-visible,
 .banner .navigation a:focus-visible,
 .banner .navigation .request-nav-action:focus-visible,
 .banner .account-link:focus-visible,
